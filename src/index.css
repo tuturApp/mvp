@@ -1,0 +1,233 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* ── Full-height, no-bounce shell ────────────────────────────────────────
+     Onboarding must never scroll: every question, and the CTA, has to be
+     reachable without the parent hunting for it below the fold.
+
+     `overscroll-behavior: none` kills iOS rubber-banding and Android
+     pull-to-refresh, both of which make a fixed-height screen *feel* like it
+     scrolled — the page bounces, the parent thinks there's more content, and
+     the illusion is worse than real scrolling.
+
+     Note we do NOT set `overflow: hidden` on body: the dashboard genuinely does
+     need to scroll. Onboarding constrains itself instead (see useViewportHeight). */
+  html,
+  body,
+  #root {
+    height: 100%;
+    overscroll-behavior: none;
+  }
+
+  body {
+    /* Stops the page itself from scrolling behind a full-height screen while
+       still letting inner regions (the hub, the activity library) scroll. */
+    -webkit-overflow-scrolling: touch;
+  }
+
+  :root {
+    /* Tutur — light brand theme (Brand Book v1.0). White is the base,
+       Tutur Violet is the accent. Values are HSL channels for Tailwind. */
+    --background: 250 100% 99%; /* surface-app #FBFAFF (violet-tinted white) */
+    --foreground: 252 29% 12%; /* ink #191628 */
+
+    --card: 0 0% 100%; /* white */
+    --card-foreground: 252 29% 12%;
+
+    --primary: 259 80% 55%; /* Tutur Violet #6A2FE8 */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 252 60% 96%; /* violet-50 wash */
+    --secondary-foreground: 258 60% 40%; /* violet-deep text */
+
+    --muted: 252 32% 95%; /* neutral-100 #EFEDF7 */
+    --muted-foreground: 246 15% 60%; /* mist #8B88A8 */
+
+    --accent: 252 60% 96%;
+    --accent-foreground: 258 60% 40%;
+
+    --destructive: 0 50% 50%; /* coral #C04040 */
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 252 30% 92%; /* line #E6E3F2 */
+    --input: 252 30% 92%;
+    --ring: 257 100% 68%; /* violet-400 #8B5CFF */
+
+    --radius: 0.875rem; /* 14px controls */
+  }
+
+  /* ---- Dark theme — "Violet Ink" (warm violet-charcoal, brighter violet
+     accent). Toggled by a `.dark` class on <html>. ---- */
+  .dark {
+    --background: 252 24% 10%; /* deep violet-charcoal #16131F */
+    --foreground: 252 33% 93%; /* soft off-white #E9E6F3 */
+
+    --card: 252 23% 13%; /* #1E1A2A */
+    --card-foreground: 252 33% 93%;
+
+    --primary: 257 100% 68%; /* brighter violet #8B5CFF */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 252 28% 20%;
+    --secondary-foreground: 252 40% 88%;
+
+    --muted: 252 24% 16%;
+    --muted-foreground: 250 14% 62%;
+
+    --accent: 252 28% 20%;
+    --accent-foreground: 252 40% 88%;
+
+    --destructive: 0 65% 64%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 252 22% 21%;
+    --input: 252 22% 21%;
+    --ring: 257 100% 68%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html,
+  body,
+  #root {
+    @apply h-full;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-body), "Inter", system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    /* Soft violet calm so the white never feels clinical */
+    background-image: radial-gradient(
+      60% 40% at 50% -5%,
+      hsl(258 90% 96% / 0.7),
+      transparent 70%
+    );
+    background-attachment: fixed;
+  }
+
+  /* Dark theme backdrop — a deep violet bloom instead of the light one. */
+  .dark body {
+    background-image: radial-gradient(
+      65% 45% at 50% -8%,
+      hsl(258 70% 30% / 0.55),
+      transparent 70%
+    );
+  }
+
+  /* Headings use Poppins (display); body stays Inter. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display), "Poppins", ui-rounded, system-ui,
+      sans-serif;
+  }
+}
+
+@layer components {
+  /* Light card surfaces (replace the old frosted dark glass). */
+  .glass {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    box-shadow: var(--shadow-sm);
+  }
+
+  .glass-strong {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    box-shadow: var(--shadow-md);
+  }
+
+  /* On dark, the light violet-tinted shadows don't read — use dark shadows. */
+  .dark .glass {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  }
+  .dark .glass-strong {
+    box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Violet gradient text (brand). */
+  .text-gradient {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(
+      100deg,
+      hsl(259 80% 55%),
+      hsl(258 60% 42%)
+    );
+  }
+
+  /* Shimmering sweep overlay (used on CTAs). */
+  .shimmer-overlay {
+    position: relative;
+    overflow: hidden;
+  }
+  .shimmer-overlay::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      110deg,
+      transparent 30%,
+      hsl(0 0% 100% / 0.35) 50%,
+      transparent 70%
+    );
+    background-size: 200% 100%;
+    @apply animate-shimmer;
+    pointer-events: none;
+  }
+}
+
+/* Light scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(252 24% 86%);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(252 20% 78%);
+}
+
+/* ── Papan AAC fullscreen-landscape (mobile/tablet only) ─────────────────────
+   Touch devices get a fullscreen board forced into landscape (rotated when the
+   phone is held portrait, like YouTube fullscreen). Desktop keeps the inline
+   board. "Touch vs desktop" is detected via the coarse-pointer media query. */
+.aac-inline {
+  display: block;
+}
+.aac-fullscreen {
+  display: none;
+}
+.force-landscape {
+  width: 100%;
+  height: 100%;
+}
+
+@media (pointer: coarse) {
+  .aac-inline {
+    display: none;
+  }
+  .aac-fullscreen {
+    display: block;
+  }
+}
+
+@media (pointer: coarse) and (orientation: portrait) {
+  .force-landscape {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vh;
+    height: 100vw;
+    transform-origin: top left;
+    transform: rotate(90deg) translateY(-100%);
+  }
+}
